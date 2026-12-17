@@ -1,0 +1,125 @@
+/* Dashboard, player and getting in */
+#dash{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;overflow:hidden;transition:opacity .8s;background:#1b1e26}
+#dash[hidden]{display:none}
+#dash.away{opacity:0;pointer-events:none}
+#view{position:absolute;inset:0 0 auto;height:62%;background:linear-gradient(#39406f,#7c5d8c 45%,#d98a7c 80%)}
+#view svg{position:absolute;inset:0;width:100%;height:100%}
+#view .drop{animation:drop linear infinite}
+#wiper{transform-origin:0 0;animation:wipe 3.4s ease-in-out infinite}
+#panel{position:absolute;left:-12%;right:-12%;bottom:0;top:37%;border-radius:50% 50% 0 0/90px 90px 0 0;background:linear-gradient(#3b404c,#252932 22%,#1b1e26);box-shadow:0 -5px 0 #14161c,inset 0 3px 0 #596071}
+#wheel{position:absolute;width:min(62vw,74vh);left:max(-17vw,calc(50% - 900px));bottom:-24vh}
+#charm{position:absolute;left:50%;top:0;width:90px;margin-left:-45px;transform-origin:50% 0;cursor:pointer;animation:sway 3.6s ease-in-out infinite alternate}
+#charm.swing{animation:swing 1.8s ease-out,sway 3.6s ease-in-out infinite alternate}
+#unit{position:relative;margin-top:auto;width:min(92vw,760px,118vh);aspect-ratio:1.72;min-height:262px;padding:12px 12px 12px 44px;border-radius:16px;background:#0b0c10;border:2px solid #3f4552;box-shadow:0 12px 34px #0009}
+#unit>i{position:absolute;left:13px;width:20px;height:20px;border-radius:50%;border:2px solid #7f8aa0;opacity:.75}
+#screen{container-type:size;position:relative;height:100%;overflow:hidden;border-radius:7px;background:#131a2c;color:#eef2fa;font-family:system-ui,'Segoe UI',Roboto,sans-serif}
+#status{display:flex;justify-content:space-between;align-items:center;height:26px;padding:0 12px;font-size:14px;background:#0c1120}
+#slot,#radio-face,#nav{position:absolute;inset:26px 0 0}
+#radio-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(140deg,#22305a,#4c2f52)}
+#radio-face[hidden]{display:none}
+#radio-face p{font-size:20px;text-shadow:none}
+#face-play{width:84px;height:84px;padding:0;border-radius:50%;background:#f2c879;border:0}
+#face-play svg{width:38px;margin:0 auto;display:block;transform:translateX(4px)}
+#nav{display:none;background:#1b2742}
+.nav #nav{display:block}.nav #radio-face{display:none}
+#nav>svg{position:absolute;inset:0;width:100%;height:100%}
+#search{position:absolute;left:3%;right:3%;top:4%;height:clamp(34px,12cqh,44px);padding:0 14px;border-radius:9px;background:#f5f7fb;color:#1c2740;font-size:clamp(16px,2.6vh + 4px,21px);line-height:clamp(34px,12cqh,44px);white-space:nowrap;overflow:hidden}
+#search::after{content:"";display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:-.15em;background:#2d6be0;animation:caret 1s steps(2) infinite}
+#keys{position:absolute;left:0;right:0;bottom:0;padding:1.4% 2%;background:#0d1426;transition:transform .5s}
+#keys div{display:flex;justify-content:center;gap:1%;margin:1% 0}
+#keys b{flex:0 1 8.6%;height:11cqh;display:grid;place-items:center;border-radius:6px;background:#2b3757;font-weight:500;font-size:clamp(13px,5.4cqh,20px)}
+#keys .space{flex-basis:46%;font-size:13px;color:#b9c4dc}
+#keys .hit{background:#f2c879;color:#1a2444}
+.route #keys{transform:translateY(105%)}
+#path{stroke-dasharray:1;stroke-dashoffset:1}
+.route #path{transition:stroke-dashoffset 2s .4s ease-in-out;stroke-dashoffset:0}
+#pin{opacity:0}
+.route #pin{opacity:1;transition:opacity .3s 2.2s}
+#eta{position:absolute;left:3%;right:3%;bottom:5%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;border-radius:11px;background:#f5f7fb;color:#1c2740;opacity:0;transform:translateY(130%)}
+.route #eta{opacity:1;transform:none;transition:transform .5s 1.3s,opacity .3s 1.3s}
+#eta strong{display:block;font-size:21px;line-height:1.2}
+#eta span{font-size:15px}
+#start{background:#23744c;border:0;color:#fff;font-family:inherit;padding:0 26px}
+#under{position:relative;display:flex;align-items:center;gap:14px;min-height:44px;margin:12px 0 max(14px,11vh);color:#fff6e2}
+#under p{font-size:17px}
+.nav+#under>*{visibility:hidden}
+
+#player{position:fixed;z-index:40;background:#000;overflow:hidden;transition:left .9s,top .9s,width .9s,height .9s,opacity .5s}
+#player iframe{display:block;width:100%;height:100%;border:0}
+.docked #player{border-radius:10px;box-shadow:0 4px 18px #0007}
+.docked:not(.player-open) #player{opacity:0;visibility:hidden}
+
+/* Which buttons belong to which scene */
+.scene-dash #bar,.scene-dash #intro{display:none}
+#skip,.music #music{display:none}
+.scene-board #skip{display:block}
+.scene-board #light,.scene-board #pause,.scene-board #again{display:none}
+
+/* Getting in */
+#blauw{z-index:10}#grijs{z-index:12}#fx{z-index:20}
+.walker{position:absolute;left:0;top:0;opacity:0;pointer-events:none;will-change:transform}
+.walker svg{display:block;width:100%;height:100%;overflow:visible}
+.walker .person,.walker [data-tap]{pointer-events:auto;cursor:pointer}
+.walker>span{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);padding:2px 12px;border-radius:14px;background:#fff8e8;color:#22304a;font-size:clamp(14px,1.5vw,20px);white-space:nowrap}
+.carried>span{display:none}
+.lost{opacity:1}
+.no-toy .toy{display:none}
+.carbox .out,#home .car .out{visibility:hidden}
+.walk{--pace:.42s;--swing:17deg}.run{--pace:.2s;--swing:33deg}.stroll{--pace:.56s;--swing:13deg}.skip{--pace:.27s;--swing:24deg}
+:is(.walk,.run,.stroll,.skip) .leg-l,:is(.walk,.run,.stroll,.skip) .arm-r{animation:limb var(--pace) ease-in-out infinite alternate}
+:is(.walk,.run,.stroll,.skip) .leg-r,:is(.walk,.run,.stroll,.skip) .arm-l{animation:limb var(--pace) ease-in-out infinite alternate-reverse}
+:is(.run,.skip) .bob{animation:hop var(--pace) ease-out infinite alternate}
+.walker.carry .arm-r{animation:none;transform:rotate(58deg)}
+.walker.carry .arm-l{animation:none;transform:rotate(-58deg)}
+.carried .leg-l{transform:rotate(24deg)}.carried .leg-r{transform:rotate(-24deg)}
+.cheer .arm-l{transform:rotate(150deg)}
+.cheer .bob{animation:hop .2s ease-out infinite alternate}
+.walker .wave .arm-r{animation:wave .5s ease-in-out 4 alternate}
+.jump{animation:jump .5s ease-out}
+.dip .chassis{animation:dip .45s ease-out}
+.door{visibility:hidden;transition:visibility 0s .3s}
+.door.open{visibility:visible;transition:none}
+.door-panel{transition:transform .3s ease-in-out}
+.door.open .door-panel{transform:skewY(-9deg) scaleX(.3)}
+/* Arrival at home */
+#home{inset:0;z-index:15;animation:appear 1.1s both}
+#home svg#home-bg,#home svg#home-cast{position:absolute;inset:0;width:100%;height:100%}
+#home-cast{pointer-events:none}
+#home-cast .person,#home-cast .carbody,#home-cast .alto{pointer-events:auto}
+:is(#far,#mid,#near,#trees,#ground,#road,#blauw,#grijs){transition:opacity 1s,visibility 1s}
+.scene-home :is(#far,#mid,#near,#trees,#ground,#road,#blauw,#grijs,#warm){opacity:0!important;visibility:hidden}
+.scene-home .item *{pointer-events:none}
+.scene-home #pause{display:none}
+.scene-home #star{transition:transform 2.5s ease-in-out}
+[data-light] .on{opacity:0;transition:opacity .9s;pointer-events:none}
+[data-light].lit .on{opacity:1}
+#home.parked .car:not(.flash-on) :is(.beam,.headlight,.taillight),#home .alto:not(.flash-on) .taillight{opacity:0}
+.label{opacity:0;transition:opacity .3s;pointer-events:none}
+.named .label{opacity:1}
+.bounce{animation:bounce .5s ease-out}
+.scene-home #greet{top:6vh}
+.scene-home #greet h2{font-size:clamp(34px,min(8.4vw,9.5vh),92px)}
+@keyframes appear{from{opacity:0}}
+@keyframes bounce{30%{transform:translateY(-34px)}60%{transform:translateY(6px)}}
+@keyframes limb{from{transform:rotate(calc(var(--swing)*-1))}to{transform:rotate(var(--swing))}}
+@keyframes jump{40%{transform:translateY(-30px) rotate(8deg)}}
+@keyframes dip{30%{transform:translateY(7px)}65%{transform:translateY(-2px)}}
+@keyframes caret{50%{opacity:0}}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes swing{20%{transform:rotate(24deg)}45%{transform:rotate(-18deg)}70%{transform:rotate(9deg)}}
+@keyframes wipe{0%,55%,100%{transform:rotate(0)}28%{transform:rotate(-82deg)}}
+@keyframes drop{from{transform:translateY(-40px)}to{transform:translateY(640px)}}
+
+@media(max-aspect-ratio:1/1){
+  #under{margin-bottom:25vh}
+  #wheel{width:96vw;left:-26vw;bottom:-19vh}
+  .scene-home #greet{top:17vh}
+  .player-open #intro,.player-open #greet{top:212px}
+}
+@media(max-height:480px){#under{margin:4px 0 6px}#view{height:40%}#panel{top:22%}#charm{width:60px;margin-left:-30px}}
+@media(max-width:480px){
+  #bar{gap:6px}#bar button{font-size:14px;padding:0 11px}
+  .done #light{display:none}
+  #under{flex-direction:column;gap:4px;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){#charm,#wiper,#view .drop{animation:none!important}}

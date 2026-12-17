@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1a2444">
+<title>Onderweg naar huis</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="cast.css">
+<link rel="stylesheet" href="opening.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a2444}
+body{color:#fff6e2;font-family:Georgia,'Times New Roman',serif}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#stage>div,#stage>canvas{position:absolute}
+.sky{inset:0}
+#dusk{background:linear-gradient(#39406f,#7c5d8c 38%,#d98a7c 66%,#f3bd8d 82%)}
+#night{background:linear-gradient(#0c1430,#1b2852 48%,#3a4a7c 82%)}
+#stars{inset:0}
+#star{left:0;top:0;width:0;height:0;pointer-events:none}
+#star svg{position:absolute;overflow:visible}
+#ground{left:0;right:0;bottom:0;background:linear-gradient(#b9c7de,#e3ebf5)}
+#road{left:0;right:0;bottom:0;background:linear-gradient(#3a4153,#2c3242);border-top:6px solid #f2f6fb;overflow:hidden}
+#dashes{position:absolute;left:0;background:repeating-linear-gradient(90deg,#e8ecf3 0 var(--on),transparent var(--on) var(--period))}
+#warm{inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 85% 60% at 50% 88%,#ffb95a88,#ffb95a00)}
+#trees{left:0;pointer-events:none}
+#trees svg,.item,.carbox svg{display:block;overflow:visible}
+.item{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
+.item *{pointer-events:auto}
+.item .on,.item .on *{pointer-events:none}
+.item .on{opacity:0;transition:opacity .6s}
+.item.lit .on{opacity:1}
+.item .pop{transform-box:fill-box;transform-origin:50% 100%}
+.item.hop .pop{animation:pop .5s ease-out}
+.sails{animation:spin 14s linear var(--turn,0s) infinite}
+.sails.slow{animation-duration:9s}
+.carbox{will-change:transform;pointer-events:none}
+.carbox .person,.carbox .carbody{pointer-events:auto}
+.wheel{animation:none!important}
+#fx{inset:0;width:100%;height:100%;pointer-events:none}
+#intro,#greet{position:fixed;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;width:min(92vw,820px);text-shadow:0 2px 14px #0c1430,0 0 3px #0c1430}
+#intro{top:12vh;transition:opacity 1.4s}
+#intro h1{font-weight:400;font-size:clamp(34px,min(7vw,11vh),78px);line-height:1.05;margin:0 0 .25em}
+p{font-size:clamp(17px,min(2.3vw,4.4vh),25px);line-height:1.4;margin:0;text-wrap:balance}
+#greet{top:17vh;opacity:0;visibility:hidden;transition:opacity 2s,visibility 2s}
+#greet::before{content:"";position:absolute;inset:-14% -8%;z-index:-1;background:radial-gradient(closest-side,#0c1430b8,#0c143000)}
+#greet h2{font-weight:400;font-size:clamp(40px,min(8.4vw,13vh),96px);line-height:1.05;margin:0 0 .22em;color:#ffe3a1}
+#greet .names{margin-top:.7em;font-style:italic;font-size:clamp(16px,min(2vw,4vh),21px)}
+.done #greet{opacity:1;visibility:visible}
+.gone{opacity:0!important}
+#bar{position:fixed;z-index:25;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;white-space:nowrap}
+button{font:16px Georgia,serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #fff6e266;background:#141c38cc;color:#fff6e2;cursor:pointer}
+button:hover{background:#2a3763}
+button:focus-visible{outline:3px solid #f2c879;outline-offset:2px}
+#again{display:none;background:#f2c879;color:#1a2444;border-color:#f2c879}
+.done #again{display:block}.done #pause{display:none}
+@media(max-height:480px){#greet,.scene-home #greet{top:2vh!important}#intro{top:5vh}#greet .names{margin:.25em auto 0;max-width:50vw}}
+@keyframes pop{30%{transform:scale(1.06,.95)}60%{transform:scale(.97,1.05)}}
+@media(prefers-reduced-motion:reduce){.sails,.item.hop .pop{animation:none!important}}
+</style>
+</head>
+<body class="scene-dash">
+<div id="stage" class="lights driving">
+  <div id="dusk" class="sky"></div>
+  <div id="night" class="sky"></div>
+  <canvas id="stars"></canvas>
+  <div id="star"></div>
+  <div id="far"></div>
+  <div id="trees"></div>
+  <div id="ground"></div>
+  <div id="mid"></div>
+  <div id="near"></div>
+  <div id="warm"></div>
+  <div id="road"><div id="dashes"></div></div>
+  <div id="blauw" class="carbox"></div>
+  <div id="grijs" class="carbox"></div>
+  <canvas id="fx"></canvas>
+</div>
+<div id="intro"><h1></h1><p id="hint"></p></div>
+<section id="greet" aria-live="polite">
+  <h2>Gezegende kerst</h2>
+  <p>We wensen jullie warme, fijne kerstdagen<br>en een gelukkig en gezond nieuwjaar.</p>
+  <p class="names">Michael, Stéphanie, Dylan, Meike, Sophie, Ruben, Eliza, Thomas, Jasmijn en Nora</p>
+</section>
+<div id="bar">
+  <button id="again">Nog een keer</button>
+  <button id="light">Lichtje aan</button>
+  <button id="pause">Pauze</button>
+  <button id="music">Muziek</button>
+  <button id="sound" aria-pressed="true">Geluid aan</button>
+  <button id="skip">Overslaan</button>
+</div>
+<div id="dash">
+  <div id="view" aria-hidden="true">
+    <svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 400q60-60 130-10q70-80 160 0q90-50 170 5q80-70 190 0q60-40 130 0q90-80 190 5q70-50 150-5q80-70 180 0q60-45 120 0q90-60 180 5V560H0Z" fill="#46557d"/>
+      <path d="M0 420H1600V560H0Z" fill="#d5dfed"/>
+      <g id="flakes" fill="#fff"></g>
+      <g transform="translate(560 560)"><g id="wiper"><path d="M0 0L430-34M110-12L520-46" stroke="#1a1c22" stroke-width="9" stroke-linecap="round"/></g></g>
+    </svg>
+  </div>
+  <div id="panel"></div>
+  <svg id="wheel" viewBox="-210 -210 420 420" aria-hidden="true"><circle r="178" fill="none" stroke="#14161c" stroke-width="40"/><circle r="178" fill="none" stroke="#343945" stroke-width="30"/><path d="M-165-18Q-90-40-62-34V36Q-100 44-162 34ZM165-18Q90-40 62-34V36Q100 44 162 34ZM-34 56H34L24 168H-24Z" fill="#2b303b"/><rect x="-74" y="-52" width="148" height="116" rx="38" fill="#343945"/><circle r="24" fill="none" stroke="#596071" stroke-width="4"/></svg>
+  <svg id="charm" viewBox="0 0 90 190" aria-hidden="true"><path d="M12 0H78L70 22H20Z" fill="#14161c"/><path d="M45 20V112" stroke="#e8d6a5" stroke-width="2.500"/><path d="M45 104L54 130L82 131L60 148L68 175L45 159L22 175L30 148L8 131L36 130Z" fill="#f2c879" stroke="#b98a3d" stroke-width="3" stroke-linejoin="round"/></svg>
+  <div id="unit">
+    <i style="top:16%"></i><i style="top:42%"></i><i style="top:68%"></i>
+    <div id="screen">
+      <div id="status"><span>17:12</span><span>Buiten -2 °C</span></div>
+      <div id="slot"></div>
+      <div id="radio-face" hidden><p>Kerstmuziek</p><button id="face-play" aria-label="Muziek afspelen"><svg viewBox="0 0 20 22"><path d="M0 0L20 11L0 22Z" fill="#1a2444"/></svg></button></div>
+      <div id="nav">
+        <svg viewBox="0 0 700 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M-10 250C120 210 190 290 320 250S520 170 710 215V290C560 250 480 290 340 318S110 290-10 330Z" fill="#2f5c8f"/>
+          <path d="M0 90H700M0 180L700 130M90 0V400M230 0L270 400M420 0L390 400M560 0L600 400M0 360L700 340" stroke="#34466e" stroke-width="7" fill="none"/>
+          <path d="M610 60C540 90 560 140 470 150S390 220 340 262S250 330 170 342" stroke="#4c6196" stroke-width="17" fill="none"/>
+          <path id="path" pathLength="1" d="M610 60C540 90 560 140 470 150S390 220 340 262S250 330 170 342" stroke="#6db3ff" stroke-width="11" fill="none"/>
+          <circle cx="610" cy="60" r="13" fill="#fff" stroke="#2d6be0" stroke-width="7"/>
+          <g id="pin" transform="translate(170 342)"><path d="M0 0C-34-40-30-74 0-76C30-74 34-40 0 0Z" fill="#e0493f"/><path d="M-14-42L0-56L14-42V-30H-14Z" fill="#fff"/></g>
+        </svg>
+        <div id="search" aria-live="off"><span id="typed"></span></div>
+        <div id="keys" aria-hidden="true"></div>
+        <div id="eta"><div><strong>Naar huis</strong><span>48 km, het sneeuwt onderweg</span></div><button id="start">Start</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="under"><p>Druk op play voor muziek onderweg.</p><button id="no-music">Zonder muziek</button></div>
+</div>
+<div id="player"><div id="yt"></div></div>
+<script src="cast.js"></script>
+<script src="scenery.js"></script>
+<script src="music.js"></script>
+<script src="arrival.js"></script>
+<script src="drive.js"></script>
+<script>
+// Snow outside the windscreen
+document.querySelector('#flakes').innerHTML = Array.from({ length: 46 }, () => `<circle class="drop" cx="${Math.random() * 1600}" cy="0" r="${2 + Math.random() * 4}" style="animation-duration:${3 + Math.random() * 4}s;animation-delay:${-Math.random() * 7}s"/>`).join('');
+</script>
+<script src="opening.js"></script>
+</body>
+</html>

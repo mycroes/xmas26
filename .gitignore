@@ -1,0 +1,5 @@
+# Private family photos: never publish (faces, possible GPS data, licence plates)
+reference/
+
+# Sketch page, not part of the card
+preview.html

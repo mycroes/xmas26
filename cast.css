@@ -1,0 +1,29 @@
+/* Animation of cars and people, shared by the card and the preview page */
+svg .person,svg .carbody,svg .alto{cursor:pointer;outline:none}
+svg .person:focus-visible .head,svg .carbody:focus-visible,svg .alto:focus-visible{filter:drop-shadow(0 0 5px #f2c879)}
+.wheel{animation:spin .9s linear infinite paused}
+.driving .wheel{animation-play-state:running}
+.driving .chassis{animation:bump .52s ease-in-out infinite alternate}
+.bob{animation:bob 1.1s ease-in-out infinite alternate}
+.blink{animation:blink 4.6s infinite}
+.person:nth-of-type(2n) .bob{animation-delay:-.6s}
+.person:nth-of-type(2n) .blink{animation-delay:-3.1s}
+.person:nth-of-type(3n) .blink{animation-delay:-1.9s}
+.wave .arm-r{animation:wave .5s ease-in-out 4 alternate}
+.wave .bob{animation:hop .3s ease-out 6 alternate}
+.beam,.headlight,.taillight{opacity:0;transition:opacity .12s;pointer-events:none}
+.lights .beam,.lights .headlight,.lights .taillight,.flash-on .beam,.flash-on .headlight,.flash-on .taillight{opacity:1}
+.lights .flash-off .beam,.lights .flash-off .headlight,.lights .flash-off .taillight{opacity:0}
+.day .beam{opacity:0}
+.bulb{animation:twinkle 1.6s infinite}
+.plain .fairy,.plain .load{display:none}
+.tag{pointer-events:none;animation:tag 2.2s forwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bump{to{transform:translateY(-2.5px)}}
+@keyframes bob{to{transform:translateY(-2px)}}
+@keyframes hop{to{transform:translateY(-7px)}}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+@keyframes wave{from{transform:rotate(-132deg)}to{transform:rotate(-166deg)}}
+@keyframes twinkle{50%{opacity:.35}}
+@keyframes tag{0%,100%{opacity:0}12%,75%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.wheel,.chassis,.bob,.blink,.bulb{animation:none!important}}
